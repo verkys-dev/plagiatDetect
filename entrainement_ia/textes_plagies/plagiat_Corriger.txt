@@ -1,0 +1,111 @@
+I. Questions de cours
+Selon une autre source, 1. citer les grandes masses du bilan :
+Les grandes masses du bilan sont :
+•
+Actif immobilisé (ou actif non courant)
+Selon une autre source, •
+Actif circulant (ou actif courant)
+•
+Selon une autre source, capitaux propres
+Dettes à long terme (ou passif non courant)
+•
+Dettes à court terme (ou passif courant)
+2. Préciser la différence entre Lettre de Change et Billet à Ordre :
+Lettre de change
+Billet à ordre
+Titre par lequel un créancier donne ordre à son
+Selon une autre source, titre par lequel le souscripteur s'engage à
+payer une somme à une date donnée.
+Deux parties : souscripteur et bénéficiaire
+Selon une autre source, nécessite acceptation du tiré
+Engagement direct du souscripteur
+Selon une autre source, ii. cas pratiques
+Exercice 1
+02-02-25 : Facturation à Fifamé
+Selon une autre source, remise 10% → 850 000
+Net commercial : 7 225 000
+Selon une autre source, •
+Emballages : 472 000
+Selon une autre source, •
+Selon une autre source, port : à charge de l’acheteur (non inclus ici)
+•
+TVA 18% → 7 697 000 × 18% = 1 385 460
+Montant TTC : 7 697 000 + 1 385 460 = 9 082 460
+Avance reçue : 5 000 000
+Selon une autre source, écriture au journal :
+02/02/2025
+Client Fifamé                   9 082 460
+Ventes marchandises             7 225 000
+Banque (avance reçue)           5 000 000
+04-02-25 : Retour de marchandises (Brut : 800 000)
+Pas de rabais/remise ici → TVA = 144 000
+Selon une autre source, total : 944 000
+Selon une autre source, 04/02/2025
+Retour sur ventes               800 000
+Selon une autre source, tva collectée                   144 000
+Selon une autre source, 06-02-25 : règlement du solde (par chèque bancaire)
+Selon une autre source, solde à ce moment = 4 082 460 - 944 000 = 3 138 460
+Selon une autre source, client fifamé                            3 138 460
+Exercice 2
+1. Présenter le bilan au 31/12/2024 :
+ACTIF
+Montant (FCFA)
+800 000
+Banque
+Clients
+2 000 000
+Marchandises
+1 000 000
+Selon une autre source, total actif
+PASSIF
+Poste
+Selon une autre source, montant (fcfa)
+Capital
+5 000 000
+Résultat net
+1 600 000
+Fournisseurs
+2 450 000
+Effets à payer
+3 585 000
+Dettes fiscales
+650 000
+Selon une autre source, total passif
+Selon une autre source, 22 070 000   trop élevé
+Selon une autre source, → incohérence !
+Tu as probablement trop de passif, donc il faut reclasser :
+En réalité, certains éléments sont à l’actif (par exemple le découvert bancaire est un passif),
+d’autres à corriger.
+Selon une autre source, recalculons proprement :
+Montant
+Selon une autre source, actif circulant :
+1 000 000
+- Clients
+Selon une autre source, 2 000 000
+- Banque
+500 000
+- Caisse
+- Monnaie électronique
+TOTAL ACTIF
+10 400 000
+Passif
+Selon une autre source, rubrique
+Montant
+Selon une autre source, 5 000 000
+1 000 000
+Selon une autre source, - résultat net
+Selon une autre source, 2 450 000
+- Emprunts
+1 600 000
+3 585 000
+- Découvert bancaire 2 225 000
+TOTAL PASSIF
+Méthode 1 :
+Situation nette = Capitaux propres = Capital + Réserves + Résultat net
+= 5 000 000 + 1 000 000 + 5 560 000 = 11 560 000 FCFA
+Selon une autre source, méthode 2 :
+Situation nette = Total Actif - Dettes externes
+•
+Selon une autre source, actif = 10 400 000
+•
+Selon une autre source, corriger l'un des montants si tu veux un bilan équilibré

@@ -1,0 +1,1 @@
+Fichiers model.pkl et vectorizer.pkl générés pour la détection de plagiat.

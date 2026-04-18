@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Historique des Analyses</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans min-h-screen p-6">
+  <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-xl p-8">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-blue-800">📊 Historique de vos analyses</h1>
+      <a href="{{ url_for('index') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow">
+        🔙 Retour à l’accueil
+      </a>
+    </div>
+
+    {% if analyses %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full border text-sm text-left">
+        <thead class="bg-blue-100 text-blue-800">
+          <tr>
+            <th class="px-4 py-3 border-b">📅 Date</th>
+            <th class="px-4 py-3 border-b">📄 Type</th>
+            <th class="px-4 py-3 border-b">📊 Score</th>
+            <th class="px-4 py-3 border-b">🧠 Verdict</th>
+            <th class="px-4 py-3 border-b">📁 Rapport</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          {% for analyse in analyses %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 border-b">{{ analyse.date_analyse.strftime("%d/%m/%Y à %Hh%M") }}</td>
+            <td class="px-4 py-3 border-b">{{ analyse.nom_fichier if analyse.nom_fichier else "Texte libre" }}</td>
+            <td class="px-4 py-3 border-b font-semibold {% if analyse.score >= 50 %}text-red-600{% elif analyse.score >= 20 %}text-yellow-600{% else %}text-green-600{% endif %}">
+              {{ analyse.score }}%
+            </td>
+            <td class="px-4 py-3 border-b">{{ analyse.verdict }}</td>
+            <td class="px-4 py-3 border-b">
+              {% if analyse.rapport_pdf %}
+              <a href="{{ url_for('telecharger_rapport', nom_fichier=analyse.rapport_pdf) }}" class="text-blue-600 hover:underline" target="_blank">Télécharger</a>
+              {% else %}<span class="text-gray-400 italic">Aucun</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-center text-gray-500 mt-8">Aucune analyse enregistrée pour le moment.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

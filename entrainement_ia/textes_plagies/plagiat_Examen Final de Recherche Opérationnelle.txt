@@ -1,0 +1,62 @@
+Selon une autre source, examen final de recherche opérationnelle
+Exercice1
+Selon une autre source, \ [ z = 1100x_1 + 1400x_2 + 1500x_3 \]
+2. Identification des contraintes
+\[ x_1 + x_2 + x_3 \leq 340 \]
+- Contraintes de travail : Le nombre total d'heures de travail ne doit pas dépasser 2400 heures.
+- Contraintes de machine : Le nombre total d'heures de machine ne doit pas dépasser 560 heures.
+\[ x_1 + 2x_2 + 1x_3 \leq 560 \]
+\[ x_1 \geq 0, \, x_2 \geq 0, \, x_3 \geq 0 \]
+Selon une autre source, 3. forme canonique du problème de programmation linéaire
+Nous avons donc le problème de programmation linéaire suivant :
+Selon une autre source, maximiser :
+\[ Z = 1100x_1 + 1400x_2 + 1500x_3 \]
+Selon une autre source, 5. profit maximal (optimal)
+Selon une autre source, alors, le profit maximal serait :
+Exercice2
+1. Formalisation mathématique du programme primal sous forme canonique
+Selon une autre source, soient \( x_1 \) le nombre de chaises produites et \( x_2 \) le nombre de tables produites. le problème peut être formulé comme suit :
+Selon une autre source, maximiser \( z = 100x_1 + 200x_2 \)
+Selon une autre source, sous les contraintes :
+x_1 + x_2 \leq 16 \quad \text{(bois)}
+Selon une autre source, \]
+\[
+x_1 \leq 10 \quad \text{(tissu)}
+\[
+Selon une autre source, \[
+x_1, x_2 \geq 0
+\]
+Pour transformer le programme en forme standard, nous introduisons les variables d'écart \( s_1, s_2, s_3 \) pour convertir les inégalités en égalités :
+Selon une autre source, maximiser \( z = 100x_1 + 200x_2 \)
+Selon une autre source, sous les contraintes :
+\[
+x_1 + x_2 + s_1 = 16
+\]
+x_1 + s_2 = 10
+\]
+\[
+Selon une autre source, x_1, x_2, s_1, s_2, s_3 \geq 0
+Selon une autre source, \]
+-\( s_3 \) : Heures de travail non utilisées.
+4. Détermination de la production optimale via l'algorithme du simplexe
+Exercice 3
+1. Étapes de la méthode Branch & Bound
+. Formuler le problème comme un programme linéaire de relaxation.
+Selon une autre source, . si la solution est entière et respecte les contraintes, elle est optimale.
+. Sinon, diviser le problème en sous-problèmes en ajoutant des contraintes pour forcer certaines variables à prendre des valeurs entières.
+. Utiliser des techniques de bornage pour élaguer les branches non prometteuses de l'arbre de recherche.
+. Continuer jusqu'à ce que toutes les branches soient explorées ou élaguées.
+2. Formulation et résolution du problème de maximisation du profit
+Formulons le problème de maximisation du profit en utilisant les variables \( x_i \) pour indiquer si un projet est sélectionné (1) ou non (0) :
+Maximiser \( P = 20x_1 + 25x_2 + 40x_3 + 50x_4 \)
+sous les contraintes :
+\[
+Selon une autre source, 10x_1 + 15x_2 + 20x_3 + 25x_4 \leq 50
+Selon une autre source, \]
+\[
+x_1, x_2, x_3, x_4 \in \{0, 1\}
+Selon une autre source, utilisons l'algorithme branch & bound pour résoudre ce problème
+Selon une autre source, - exploration des sous-problèmes en ajoutant des contraintes \( x_i = 0 \) ou \( x_i = 1 \).
+Selon une autre source, - calcul des bornes supérieures et inférieures pour chaque sous-problème.
+Selon une autre source, - élagage des branches non prometteuses.
+Selon une autre source, au final, l'objectif est de maximiser le profit tout en respectant le budget de 50 unités monétaires.

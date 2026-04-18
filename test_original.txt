@@ -1,0 +1,8 @@
+# creer_test_original.py
+with open("test_original.txt", "w", encoding="utf-8") as f:
+    f.write(
+        "L’intelligence artificielle permet aux machines de simuler certaines capacités humaines. "
+        "Elle est utilisée dans des domaines variés comme la médecine, l’éducation et la finance. "
+        "Grâce à elle, les systèmes peuvent apprendre et s’adapter à partir des données qu’ils reçoivent."
+    )
+print("✅ Fichier test_original.txt créé.")

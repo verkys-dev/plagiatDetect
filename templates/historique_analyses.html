@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mt-6">
+  <div class="card-header">
+    <h2 class="card-title">Historique des Analyses</h2>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Document</th>
+        <th>Date</th>
+        <th>Statut</th>
+        <th>Score</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for analyse in analyses %}
+      <tr>
+        <td>{{ analyse.nom_document }}</td>
+        <td>{{ analyse.date_analyse.strftime('%d/%m/%Y') }}</td>
+        <td>
+          {% if analyse.score_similarite is none %}
+            <span class="status-badge processing"><i class="fas fa-spinner fa-spin"></i> En cours</span>
+          {% elif analyse.score_similarite < 0.6 %}
+            <span class="status-badge success"><i class="fas fa-check"></i> Original</span>
+          {% else %}
+            <span class="status-badge danger"><i class="fas fa-exclamation-circle"></i> Plagiat détecté</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if analyse.score_similarite is not none %}
+            {{ (analyse.score_similarite * 100) | round(2) }}%
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>
+          {% if analyse.score_similarite is not none %}
+            <a href="{{ url_for('analyse_detail', analyse_id=analyse.id) }}" class="btn btn-sm btn-info">Voir</a>
+          {% else %}
+            <a href="{{ url_for('annuler_analyse', analyse_id=analyse.id) }}" class="btn btn-outline">Annuler</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

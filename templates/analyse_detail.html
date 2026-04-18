@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .card {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+    }
+    .badge {
+        font-size: 1rem;
+    }
+</style>
+<div class="container mt-5" style="width: 500px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <a style="color: black;" href="{{ url_for('historique_analyses') }}" class=""><i class="fa-solid fa-arrow-left" style="font-size: 3rem;"></i></a>
+        <h2 class="">Détails de l’analyse</h2>
+    </div>
+    <div class="card mb-4" style="padding: 20px; border: 1px solid #ddd; text-align:center;">
+        <div class="card-body">
+            <h5 class="card-title">Titre du document</h5>
+            <p class="card-text">{{ analyse.nom_document }}</p>
+
+            <h5 class="card-title mt-4">Date d’analyse</h5>
+            <p class="card-text">{{ analyse.date_analyse.strftime('%d/%m/%Y à %H:%M') }}</p>
+
+            <h5 class="card-title mt-4">Résultat</h5>
+            <p class="card-text">
+                Score de similarité : <strong>{{ '%.2f' % (analyse.score ) }}%</strong><br>
+                Verdict : 
+                {% if analyse.score >= 0.8 %}
+                    <span class="badge bg-danger">Plagiat élevé</span>
+                {% elif analyse.score >= 0.5 %}
+                    <span class="badge bg-warning text-dark">Plagiat modéré</span>
+                {% else %}
+                    <span class="badge bg-success">Original</span>
+                {% endif %}
+            </p>
+
+            {% if analyse.resultat %}
+                <h5 class="card-title mt-4">Détails techniques</h5>
+                <pre class="bg-light p-3 border rounded">{{ analyse.resultat }}</pre>
+            {% endif %}
+
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

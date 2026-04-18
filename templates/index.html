@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PlagiatDetector - Détection Intelligente de Plagiat</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+<link rel="stylesheet" href="static/css/style.css">
+
+<style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .plagiat-result {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+        .clean-result {
+            background: linear-gradient(135deg, #51cf66, #40c057);
+        }
+        .warning-result {
+            background: linear-gradient(135deg, #ffd43b, #fab005);
+        }
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        .upload-zone.drag-over {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        .similarity-bar {
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #e2e8f0;
+        }
+        .similarity-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        .bounce-in {
+            animation: bounceIn 0.5s ease-out;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        #btn{
+            display: none;
+        }
+        #Menu0{display: none;}
+       
+        #Menu1{display: none;}
+        
+        @media(max-width:767px){
+            #btn{
+                display: block;
+            }
+        
+        #Menu0{
+            position: absolute;
+            display: flex;
+            left: 0;
+            height: 100vh;
+            top: 70px;
+            right: 0;
+            z-index: 1000;
+
+        }
+       
+        #Menu1{
+            display: block;
+            position: fixed;
+            height: 100vh;
+            width: 100%;
+            padding: 30% 20% 50% 20%;
+            backdrop-filter: blur(3px);
+            align-items: center;
+        }
+        #Menu2{
+            display: grid;
+            top: 50%;
+            gap: 5px;
+            width: 100%;
+            text-align: center;
+        }
+        #Menu2 a{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 50px;
+        }
+    }
+        header{
+            position: fixed;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-100 via-white to-sky-100 min-h-screen relative">
+<!-- Header -->
+<header class="gradient-bg text-white shadow-lg ">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-search-plus text-2xl"></i>
+                <h1 class="text-2xl font-bold">PlagiatDetector</h1>
+            </div>
+
+
+                <nav class="hidden md:flex items-center space-x-6">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin_user %}
+                        <a class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                        {% else %}
+                        <a class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded" href="{{ url_for('user_dashboard') }}">Tableau de bord</a>
+                        {% endif %}
+
+                        <!-- Icône de profil -->
+                        <a href="/profile" class="text-white hover:text-gray-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5.121 17.804A4 4 0 016 16h12a4 4 0 01.879 1.804M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </a>
+
+                        <a class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded" href="/logout">Déconnexion</a>
+                    {% else %}
+                        <a class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" href="/login">Connexion</a>
+                        <a class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded" href="/register">Inscription</a>
+                    {% endif %}
+                </nav>
+            <button id="btn">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+            <div id="Menu0">
+                <div id="Menu1">
+                    <nav id="Menu2">
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.is_admin_user %}
+                            <a class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                            {% else %}
+                            <a class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded" href="{{ url_for('user_dashboard') }}"><i class="fa-solid fa-table"></i> <span>Tableau de bord</span> </a>
+                            {% endif %}
+
+                            <!-- Icône de profil -->
+                            <a href="/profile" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                                <i class="fa-solid fa-user"></i> <span>Profil</span>
+                            </a>
+
+                            <a class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> <span>Déconnexion</span> </a>
+                        {% else %}
+                            <a class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" href="/login">Connexion</a>
+                            <a class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded" href="/register">Inscription</a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+<!-- Main Content -->
+<main class="container mx-auto px-6 py-8 mb-4">
+
+  <!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="mt-9 mb-6" id="flash-messages">
+      {% for category, message in messages %}
+        <div class="p-4 mb-4 mt-4 rounded text-white transition-opacity duration-500
+                    {% if category == 'success' %}bg-green-500
+                    {% elif category == 'warning' %}bg-yellow-500
+                    {% else %}bg-blue-500{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+
+<!-- Hero Section -->
+<section class="text-center mb-12" style="margin-top: 50px;">
+<h2 class="text-4xl font-bold text-gray-800 mb-4">
+                Détectez le plagiat avec précision
+            </h2>
+<p class="text-xl text-gray-600 mb-8">
+                Utilisez notre IA avancée pour analyser vos documents et identifier les similitudes suspectes
+            </p>
+</section>
+<!-- Upload Section -->
+<section class="max-w-4xl mx-auto mb-12">
+<div class="bg-white rounded-2xl shadow-xl p-8">
+<h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+<i class="fas fa-cloud-upload-alt mr-2 text-blue-600"></i>
+                    Télécharger votre document
+                </h3>
+<!-- File Upload Zone -->
+<div class="upload-zone rounded-xl p-8 text-center mb-6" id="uploadZone">
+<i class="fas fa-file-upload text-4xl text-gray-400 mb-4"></i>
+<p class="text-lg text-gray-600 mb-2">
+                        Glissez-déposez votre fichier ici ou cliquez pour sélectionner
+                    </p>
+<p class="text-sm text-gray-500">
+                        Formats supportés: PDF, DOC, DOCX, TXT (Max: 50MB)
+                    </p>
+<input accept=".pdf,.doc,.docx,.txt" class="hidden" id="fileInput" type="file"/>
+</div>
+<!-- Text Input Alternative -->
+<div class="mb-6">
+<label class="block text-sm font-medium text-gray-700 mb-2">
+                        Ou collez votre texte directement:
+                    </label>
+<textarea class="w-full h-32 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" id="textInput" placeholder="Collez votre texte ici pour analyse..."></textarea>
+</div>
+<!-- Analysis Options -->
+<div class="grid md:grid-cols-3 gap-4 mb-6">
+<div class="bg-gray-50 p-4 rounded-lg">
+<label class="flex items-center">
+<input checked="" class="mr-2" type="checkbox"/>
+<span class="text-sm font-medium">Recherche web</span>
+</label>
+</div>
+<div class="bg-gray-50 p-4 rounded-lg">
+<label class="flex items-center">
+<input checked="" class="mr-2" type="checkbox"/>
+<span class="text-sm font-medium">Base de données interne</span>
+</label>
+</div>
+<div class="bg-gray-50 p-4 rounded-lg">
+<label class="flex items-center">
+<input class="mr-2" type="checkbox"/>
+<span class="text-sm font-medium">Publications académiques</span>
+</label>
+</div>
+</div>
+<!-- Analyze Button -->
+<button class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-lg font-semibold text-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105" id="analyzeBtn">
+<i class="fas fa-search mr-2"></i>
+                    Analyser le document
+                </button>
+</div>
+</section>
+<!-- Loading Section -->
+<section class="hidden max-w-4xl mx-auto mb-12" id="loadingSection">
+<div class="bg-white rounded-2xl shadow-xl p-8 text-center">
+<div class="mb-6">
+<i class="fas fa-spinner fa-spin text-4xl text-blue-600"></i>
+</div>
+<h3 class="text-xl font-bold text-gray-800 mb-2">Analyse en cours...</h3>
+<p class="text-gray-600 mb-4">Veuillez patienter pendant que notre IA analyse votre document</p>
+<div class="w-full bg-gray-200 rounded-full h-2">
+<div class="bg-blue-600 h-2 rounded-full transition-all duration-300" id="progressBar" style="width: 0%"></div>
+</div>
+<p class="text-sm text-gray-500 mt-2" id="progressText">0%</p>
+</div>
+</section>
+<!-- Results Section -->
+<section class="hidden max-w-4xl mx-auto mb-12" id="resultsSection">
+<div class="bg-white rounded-2xl shadow-xl p-8">
+<h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+<i class="fas fa-chart-line mr-2 text-green-600"></i>
+                    Résultats de l'analyse
+                </h3>
+{% if score is not none %}
+<div class="clean-result text-white rounded-xl p-6 mb-8 text-center" id="overallScore">
+  <div class="flex items-center justify-center mb-4">
+    <i class="fas fa-check-circle text-4xl mr-3"></i>
+    <div>
+      <h4 class="text-2xl font-bold">Score de similarité : {{ score }}%</h4>
+      <p class="text-lg">{{ verdict }}</p>
+      {% if verdict_ia %}
+        <p class="text-lg font-semibold text-yellow-200">🧠 IA : {{ verdict_ia }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Detailed Results -->
+
+<!-- Action Buttons -->
+<div class="flex flex-wrap gap-4 justify-center">
+
+<button id="telechargerRapportBtn" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors" data-analyse-id="{{ analyse_id if analyse_id is defined else '' }}">
+    <i class="fas fa-download mr-2"></i>
+    Télécharger le rapport
+</button>
+
+<button id="partagerResultatsBtn" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+    <i class="fas fa-share mr-2"></i>
+    Partager les résultats
+</button>
+<script>
+// Gestion du bouton Partager les résultats
+document.addEventListener("DOMContentLoaded", function () {
+    const partagerBtn = document.getElementById("partagerResultatsBtn");
+    const telechargerBtn = document.getElementById("telechargerRapportBtn");
+
+    let cheminPdf = null;
+    let analyseId = null;
+
+    // On récupère le lien du PDF depuis le bouton Télécharger (si défini dynamiquement)
+    if (telechargerBtn) {
+        const oldOnClick = telechargerBtn.onclick;
+        telechargerBtn.onclick = function () {
+            if (typeof oldOnClick === 'function') oldOnClick();
+            // On suppose que le bouton a été rendu dynamique par afficherResultats()
+            // et que cheminPdf est mis à jour là-bas
+        };
+    }
+
+    // Hook pour afficherResultats (si défini)
+
+    if (typeof afficherResultats === 'function') {
+        const oldAfficherResultats = afficherResultats;
+        window.afficherResultats = function(score, verdictSimilarity, verdictIA, cheminPdfArg, verdictFinal, analyseIdArg) {
+            cheminPdf = cheminPdfArg;
+            analyseId = analyseIdArg || null;
+            oldAfficherResultats(score, verdictSimilarity, verdictIA, cheminPdfArg, verdictFinal, analyseIdArg);
+        };
+    }
+
+    if (partagerBtn) {
+        partagerBtn.addEventListener('click', function () {
+            // On partage le lien sécurisé
+            if (analyseId) {
+                const url = window.location.origin + '/telecharger_rapport/' + analyseId;
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(url).then(() => {
+                        alert("Lien du rapport copié dans le presse-papier :\n" + url);
+                    }, () => {
+                        prompt("Copiez ce lien :", url);
+                    });
+                } else {
+                    prompt("Copiez ce lien :", url);
+                }
+            } else {
+                alert("Aucun rapport à partager pour l'instant.");
+            }
+        });
+    }
+});
+</script>
+<button class="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition-colors" id="newAnalysisBtn">
+<i class="fas fa-plus mr-2"></i>
+                        Nouvelle analyse
+                    </button>
+</div>
+  </div>
+</section>
+<!-- Features Section -->
+<section class="mb-12">
+<h3 class="text-3xl font-bold text-gray-800 text-center mb-8">
+                Pourquoi choisir PlagiatDetector ?
+            </h3>
+<div class="grid md:grid-cols-3 gap-8">
+<div class="bg-white rounded-xl p-6 shadow-lg text-center">
+<i class="fas fa-robot text-4xl text-blue-600 mb-4"></i>
+<h4 class="text-xl font-bold text-gray-800 mb-2">IA Avancée</h4>
+<p class="text-gray-600">Algorithmes de pointe pour une détection précise et fiable</p>
+</div>
+<div class="bg-white rounded-xl p-6 shadow-lg text-center">
+<i class="fas fa-shield-alt text-4xl text-green-600 mb-4"></i>
+<h4 class="text-xl font-bold text-gray-800 mb-2">Sécurisé</h4>
+<p class="text-gray-600">Vos documents sont protégés et supprimés après analyse</p>
+</div>
+<div class="bg-white rounded-xl p-6 shadow-lg text-center">
+<i class="fas fa-lightning-bolt text-4xl text-yellow-600 mb-4"></i>
+<h4 class="text-xl font-bold text-gray-800 mb-2">Rapide</h4>
+<p class="text-gray-600">Résultats instantanés avec rapports détaillés</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-gray-800 text-white py-8">
+<div class="container mx-auto px-6">
+<div class="grid md:grid-cols-4 gap-8">
+<div>
+<h5 class="font-bold mb-4">PlagiatDetector</h5>
+<p class="text-gray-400">La solution de référence pour la détection de plagiat par IA</p>
+</div>
+<div>
+<h6 class="font-semibold mb-4">Produit</h6>
+<ul class="space-y-2 text-gray-400">
+<li><a class="hover:text-white" href="#">Fonctionnalités</a></li>
+<li><a class="hover:text-white" href="#">API</a></li>
+<li><a class="hover:text-white" href="#">Intégrations</a></li>
+</ul>
+</div>
+<div>
+<h6 class="font-semibold mb-4">Support</h6>
+<ul class="space-y-2 text-gray-400">
+<li><a class="hover:text-white" href="#">Documentation</a></li>
+<li><a class="hover:text-white" href="#">Contact</a></li>
+<li><a class="hover:text-white" href="#">FAQ</a></li>
+</ul>
+</div>
+<div>
+<h6 class="font-semibold mb-4">Légal</h6>
+<ul class="space-y-2 text-gray-400">
+<li><a class="hover:text-white" href="#">Confidentialité</a></li>
+<li><a class="hover:text-white" href="#">Conditions</a></li>
+<li><a class="hover:text-white" href="#">RGPD</a></li>
+</ul>
+</div>
+</div>
+<div class="border-t border-gray-700 mt-8 pt-4 text-center text-gray-400">
+<p>© 2024 PlagiatDetector. Tous droits réservés.</p>
+</div>
+</div>
+</footer>
+<script>
+    // Cette variable sera true si l'utilisateur est connecté, sinon false
+    const utilisateurConnecte = {{ current_user.is_authenticated | tojson | safe }};
+</script>
+
+<script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const menuBtn = document.getElementById("btn"); 
+            const menu = document.getElementById("Menu0");
+            const body = document.body;
+
+            menu.style.display = "none";
+
+            menuBtn.addEventListener("click", function () {
+                if (menu.style.display === "none") {
+                    menu.style.display = "flex";   
+                    body.style.overflow = "hidden";
+                } else {
+                    menu.style.display = "none";   
+                    body.style.overflow = "auto"; 
+                }
+            });
+        });
+
+
+        // Application state
+        let currentFile = null;
+        let currentText = '';
+
+        // DOM Elements
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const textInput = document.getElementById('textInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loadingSection = document.getElementById('loadingSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const newAnalysisBtn = document.getElementById('newAnalysisBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+
+        // File upload handling
+        uploadZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('drag-over');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelection(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelection(file) {
+            currentFile = file;
+            const fileSize = (file.size / 1024 / 1024).toFixed(2);
+            
+            uploadZone.innerHTML = `
+                <div class="flex items-center justify-center space-x-4">
+                    <i class="fas fa-file-alt text-4xl text-blue-600"></i>
+                    <div class="text-left">
+                        <p class="text-lg font-semibold text-gray-800">${file.name}</p>
+                        <p class="text-sm text-gray-600">${fileSize} MB</p>
+                    </div>
+                    <button onclick="clearFile()" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-times-circle text-xl"></i>
+                    </button>
+                </div>
+            `;
+            
+            // Clear text input if file is selected
+            textInput.value = '';
+        }
+
+        function clearFile() {
+            currentFile = null;
+            fileInput.value = '';
+            uploadZone.innerHTML = `
+                <i class="fas fa-file-upload text-4xl text-gray-400 mb-4"></i>
+                <p class="text-lg text-gray-600 mb-2">
+                    Glissez-déposez votre fichier ici ou cliquez pour sélectionner
+                </p>
+                <p class="text-sm text-gray-500">
+                    Formats supportés: PDF, DOC, DOCX, TXT (Max: 50MB)
+                </p>
+            `;
+        }
+
+        // Text input handling
+        textInput.addEventListener('input', (e) => {
+            currentText = e.target.value;
+            if (currentText.length > 0) {
+                clearFile();
+            }
+        });
+
+        // Analysis handling
+        analyzeBtn.addEventListener('click', () => {
+              if (!utilisateurConnecte) {
+        alert("🔐 Vous devez être connecté pour analyser un document.");
+        window.location.href = "/login"; // Redirection
+        return;
+    }
+            if (!currentFile && !currentText.trim()) {
+                alert('Veuillez sélectionner un fichier ou saisir du texte à analyser.');
+                return;
+            }
+            
+            startAnalysis();
+            console.log("✅ Analyse démarrée avec :", currentFile ? "Fichier" : "Texte");
+
+        });
+        function startAnalysis() {
+    console.log("🚀 Envoi de la requête d'analyse...");
+
+    // Masquer l'upload et montrer le chargement
+    document.querySelector('section:has(#uploadZone)').style.display = 'none';
+    loadingSection.classList.remove('hidden');
+    loadingSection.classList.add('fade-in');
+
+    const formData = new FormData();
+
+    if (currentFile) {
+        console.log("📁 Fichier sélectionné :", currentFile.name);
+        formData.append('file', currentFile);
+    } else if (currentText.trim() !== "") {
+        console.log("✍️ Texte saisi détecté !");
+        formData.append('texte', currentText); // Assure-toi que ton backend gère bien ça
+    } else {
+        console.warn("❌ Aucun contenu à analyser !");
+        alert("Aucun texte ou fichier à analyser.");
+        return;
+    }
+
+    fetch('/analyser_upload', {  // <- vérifie que c’est bien l’endpoint utilisé par Flask
+        method: 'POST',
+        body: formData
+    })
+    .then(res => {
+        console.log("⬅️ Réponse HTTP reçue :", res);
+        return res.json();
+    })
+    .then(data => {
+    console.log("📦 Données JSON reçues :", data);
+
+    if (data.success) {
+        afficherResultats(
+            data.score,
+            data.verdict_similarity,
+            data.verdict_ia,
+            data.chemin_pdf, // ✅ On passe aussi le lien du PDF
+            data.verdict_final,
+            data.analyse_id // On passe l'ID d'analyse pour le lien sécurisé
+        );
+    } else {
+        alert("❌ Erreur côté serveur : " + data.message);
+    }
+})
+
+    .catch(err => {
+        console.error("🔥 Erreur fetch :", err);
+        alert("Erreur réseau ou serveur !");
+    });
+}
+
+
+function afficherResultats(score, verdictSimilarity, verdictIA, cheminPdf, verdictFinal, analyseId) {
+    loadingSection.classList.add('hidden');
+    resultsSection.classList.remove('hidden');
+    resultsSection.classList.add('bounce-in');
+
+    const overallScore = document.getElementById('overallScore');
+
+    let classe = '';
+    if (verdictFinal.includes("Aucun plagiat")) {
+        classe = 'clean-result';   // bloc vert
+    } else if (verdictFinal.includes("modéré") || verdictFinal.includes("suspicion")) {
+        classe = 'warning-result'; // bloc orange/jaune
+    } else {
+        classe = 'plagiat-result'; // bloc rouge
+    }
+
+    overallScore.className = classe + ' text-white rounded-xl p-6 mb-8 text-center';
+    overallScore.innerHTML = `
+        <div class="flex items-center justify-center mb-4">
+            <i class="fas fa-chart-line text-4xl mr-3"></i>
+            <div>
+                <h4 class="text-2xl font-bold">${verdictFinal}</h4>
+                <p class="text-lg mb-2">Score de similarité : ${score}%</p>
+                <p class="text-sm italic text-white/90">🔍 Similarité brute : ${verdictSimilarity}</p>
+                <p class="text-sm italic text-white/90">🤖 IA : ${verdictIA}</p>
+            </div>
+        </div>
+    `;
+
+    // ✅ Lien de téléchargement dynamique sécurisé
+    const btn = document.getElementById("telechargerRapportBtn");
+    btn.style.display = "inline-block";
+    if (analyseId) {
+        btn.onclick = () => window.open('/telecharger_rapport/' + analyseId, '_blank');
+    } else if (cheminPdf) {
+        btn.onclick = () => window.open(cheminPdf, '_blank');
+    } else {
+        btn.onclick = () => alert("Aucun rapport disponible pour cette analyse.");
+    }
+}
+
+  
+
+        // New analysis button
+        newAnalysisBtn.addEventListener('click', () => {
+            resultsSection.classList.add('hidden');
+            document.querySelector('section:has(#uploadZone)').style.display = 'block';
+            
+            // Reset form
+            clearFile();
+            textInput.value = '';
+            currentText = '';
+            
+            // Reset progress
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+        });
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Demo functionality - you can replace this with your actual AI integration
+        function connectToYourAI() {
+            // Here you would integrate with your AI model
+            // Example API call structure:
+            /*
+            fetch('/api/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    text: currentText,
+                    file: currentFile,
+                    options: {
+                        webSearch: true,
+                        internalDB: true,
+                        academicDB: false
+                    }
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayRealResults(data);
+            });
+            */
+        }
+
+        // Auto-hide flash messages after 5 seconds
+setTimeout(() => {
+    const flash = document.getElementById("flash-messages");
+    if (flash) {
+        flash.style.opacity = "0";
+        setTimeout(() => flash.remove(), 500); // remove after fade out
+    }
+}, 5000); // Delay in milliseconds (5000 = 5s)
+
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Administrateur - PlagiatDetect</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+         
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .action-buttons button {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.875rem;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --sidebar-bg: #1f2937;
+            --card-bg: #ffffff;
+            --admin-color: #7c3aed;
+            --admin-dark: #5b21b6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-primary);
+        }
+
+        .dashboard-container {
+            width: 100%;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 70%;
+            max-width: 300px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            transform: translateX(-100%); /* cachée */
+            transition: transform 0.3s ease;
+            height: 150vh;
+            overflow-y: auto;
+        }
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+            position: relative;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--warning-color);
+        }
+
+        .admin-badge {
+            background: var(--admin-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            display: inline-block;
+        }
+
+        .user-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--admin-color), var(--admin-dark));
+            border-radius: 8px;
+        }
+        .user-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--admin-color), var(--admin-dark));
+            border-radius: 8px;
+        }
+
+        .user-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 1rem;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: var(--admin-color);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .close-sidebar {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: block;
+        }
+
+
+        /* Main Content */
+        .main-content {
+            margin-left: 300px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-title-badge {
+            background: var(--admin-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+        }
+
+        .btn-admin {
+            background: var(--admin-color);
+            color: white;
+        }
+
+        .btn-admin:hover {
+            background: var(--admin-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+
+        .stat-icon.danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        .stat-icon.admin {
+            background: linear-gradient(135deg, var(--admin-color), var(--admin-dark));
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        /* Table */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            display: block;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            width: 100%;
+            overflow-x:auto;
+            
+        }
+        .t{
+            font-size: .7rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background: var(--light-color);
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .table tr:hover {
+            background: rgba(124, 58, 237, 0.02);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-badge.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-badge.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .status-badge.admin {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--admin-color);
+        }
+
+        .status-badge.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-badge.inactive {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--text-secondary);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--admin-color);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        /* Charts Container */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .chart-placeholder {
+            height: 250px;
+            background: var(--light-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Responsive */
+        
+       
+        <!-- @media (max-width: 992px) {
+            
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+            position: relative;
+        }
+            
+            .main-content {
+                width: 100%;
+                margin-left: 0;
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-container {
+                flex-direction: row;
+            }
+            
+            
+            .main-content {
+                width: 100%;
+            }
+            
+            .top-bar {
+                width: 100%;
+            }
+            
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+            
+            .card-header {
+                flex-direction: row;
+            }
+        } -->
+        @media (min-width: 992px) {
+            .sidebar {
+                width: 300px;
+                transform: translateX(0); /* toujours visible */
+                position: fixed;
+            }
+
+            /* Ajuste le contenu principal pour laisser la place */
+            .main-content {
+                margin-left: 300px;
+                width: calc(100% - 300px);
+            }
+
+            /* Cache le bouton menu/fermer sur desktop */
+            .mobile-menu-btn, 
+            .close-sidebar {
+                display: none !important;
+            }
+        }
+
+        /* ====== Mobile (<992px) ====== */
+        @media (max-width: 991px) {
+            .table{display: block;}
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .mobile-menu-btn,
+            .close-sidebar {
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body style="overflow-x: hidden;">
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-search"></i>
+                    PlagiatDetect
+                </div>
+                <div class="admin-badge">ADMINISTRATEUR</div>
+                <div class="user-info">
+                    <h3>Admin Principal</h3>
+                    <p>admin@plagiatdetect.com</p>
+                </div>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#" class="nav-link active" data-page="dashboard">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a></li>
+                    <li><a href="#"  onclick="home()"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="users">
+                        <i class="fas fa-users"></i> Gestion Utilisateurs
+                    </a></li>
+                    <li class="nav-item">
+
+                    <li><a href="#" class="nav-link" data-page="analyses">
+                        <i class="fas fa-chart-line"></i> Analyses Système
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-page="reports">
+                        <i class="fas fa-file-alt"></i> Rapports
+         <li><a href="#" class="nav-link" data-page="corpus">
+    <i class="fas fa-database"></i> Gestion du Corpus
+</a></li>
+
+
+                
+                    <li><a href="#" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar"> 
+                
+                <h1 class="page-title">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    Tableau de Bord
+                    <span class="admin-title-badge">ADMIN</span>
+                </h1>
+                <div class="user-actions">
+                    <button class="btn btn-admin" onclick="openModal('userModal')">
+                        <i class="fas fa-user-plus"></i> Nouveau Utilisateur
+                    </button>
+                    
+                    <button id="btnActualiser" class="btn btn-outline">
+                        <i class="fas fa-sync-alt"></i> Actualiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon admin">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-users">0</h3>
+                            <p>Utilisateurs Actifs</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-docs">0</h3>
+                            <p>Documents Analysés</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-plagiats">0</h3>
+                            <p>Plagiats Détectés</p>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card" style="overflow-x: auto;">
+                        <h3>Analyses par Jour</h3>
+                        <canvas id="chart-analyses" width="400" height="200"></canvas>
+
+                    </div>
+                    <div class="chart-card">
+                        <h3>Taux de Plagiat</h3>
+                        <div class="chart-placeholder">
+                            Graphique des taux de plagiat
+                        </div>
+                    </div>
+                </div>
+                        
+
+
+                <div class="card" style="overflow-x:hidden;">
+                    <div class="card-header">
+                        <h2 class="card-title">Activité Récente</h2>
+                    </div>
+                    <table class="table" style="width: 100%;overflow-x:auto; ">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Action</th>
+                                <th>Document</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                       <tbody id="activiteRecente">
+    <!-- Les lignes vont s'insérer ici dynamiquement -->
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Page -->
+            <div class="page-content" id="users">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Gestion des Utilisateurs</h2>
+            <div>
+                <button class="btn btn-admin" onclick="openModal('userModal')">
+                    <i class="fas fa-user-plus"></i> Ajouter Utilisateur
+                </button>
+                <button id="btnExporter" class="btn btn-outline">
+                    <i class="fas fa-download"></i> Exporter
+                </button>
+            </div>
+        </div>
+
+        <div style="overflow-x: hidden;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Date d'inscription</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    <!-- Les utilisateurs seront injectés ici dynamiquement via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+            <!-- Analyses Page -->
+            <div class="page-content" id="analyses">
+                <div class="stats-grid"><div class="stat-card">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ analyses_aujourdhui }}</h3>
+                        <p>Analyses Aujourd'hui</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ en_cours }}</h3>
+                        <p>En Cours</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{ plagies }}</h3>
+                        <p>Plagiats Détectés</p>
+                    </div>
+                </div>
+
+
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Toutes les Analyses</h2>
+                        <div>
+                            <form method="GET" action="{{ url_for('admin_dashboard') }}" style="display: flex; gap: 1rem;">
+                                <select class="btn btn-outline" name="filtre_statut">
+                                    <option value="">Tous les statuts</option>
+                                    <option value="Terminé" {% if filtre_statut == 'Terminé' %}selected{% endif %}>Terminé</option>
+                            <option value="En cours" {% if filtre_statut == 'En cours' %}selected{% endif %}>En cours</option>
+                            <option value="Plagiat détecté" {% if filtre_statut == 'Plagiat détecté' %}selected{% endif %}>Plagiat détecté</option>
+
+                                </select>
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fas fa-filter"></i> Filtrer
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+                    <table class="table t">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Document</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                                        <tbody>
+                            {% for analyse in analyses %}
+                            <tr>
+                                <td>{{ analyse.email_utilisateur or "Inconnu" }}</td>
+                                <td>{{ analyse.nom_fichier or "Aucun" }}</td>
+                                <td>
+                                    {% if analyse.date_analyse %}
+                                        {{ analyse.date_analyse.strftime('%d/%m/%Y %H:%M') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    
+                                    {% if analyse.statut == "En cours" %}
+                                        <span class="status-badge processing"><i class="fas fa-spinner fa-spin"></i> En cours</span>
+                                    {% elif analyse.statut == "Terminé" %}
+                                        {% if "Plagiat" in analyse.verdict %}
+                                            <span class="status-badge danger"><i class="fas fa-exclamation-circle"></i> Plagiat détecté</span>
+                                        {% else %}
+                                            <span class="status-badge success"><i class="fas fa-check"></i> Original</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="status-badge warning"><i class="fas fa-question"></i> {{ analyse.statut }}</span>
+                                    {% endif %}
+                                    
+                                </td>
+
+                                <td>
+                                    {% if analyse.score_similarite is not none %}
+                                        {{ (analyse.score_similarite)|round(0) }}%
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn-danger btn-sm" onclick="supprimerAnalyse({{ analyse.id }})">
+                                            <i class="fas fa-trash"></i> Supprimer
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+                    <script>
+                    function supprimerAnalyse(id) {
+                        if (confirm("Voulez-vous vraiment supprimer cette analyse ?")) {
+                            fetch(`/api/analyses/delete/${id}`, {
+                                method: "DELETE"
+                            })
+                            .then(res => {
+                                if (res.ok) {
+                                    alert("Analyse supprimée");
+                                    location.reload();
+                                } else {
+                                    alert("Erreur lors de la suppression");
+                                }
+                            });
+                        }
+                    }
+                    </script>
+
+           <!-- Reports Page -->
+<div class="page-content" id="reports">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Rapports Système</h2>
+            <button class="btn btn-admin">
+                <i class="fas fa-plus"></i> Générer Rapport
+            </button>
+        </div>
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>Utilisation Mensuelle</h3>
+                <canvas id="chartUtilisationMensuelle"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Répartition des Plagiats</h3>
+                <canvas id="chartRepartitionPlagiat"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+            
+            <!-- Corpus Page -->
+<div class="page-content" id="corpus">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">📚 Gestion du Corpus</h2>
+    </div>
+
+    <!-- Formulaire d'ajout -->
+    <form id="formAjoutCorpus" enctype="multipart/form-data" method="post" class="p-4">
+      <div class="flex items-center space-x-4">
+        <input type="file" name="fichier" required class="border px-3 py-2 rounded-md">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-upload"></i> Ajouter
+        </button>
+      </div>
+    </form>
+
+    <!-- Liste des fichiers du corpus -->
+    <div class="mt-6 p-4">
+<table class="table table-striped" id="corpusTable">
+          <tr>
+            <th>Nom du fichier</th>
+            <th>Date d'ajout</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="corpusTable">
+          <!-- Les fichiers seront ajoutés ici dynamiquement en JS -->
+        </tbody>
+      </table>
+
+       <!-- Bouton Ré-entraîner l'IA -->
+<div class="mt-4 p-4">
+  <button id="btnRetrain" class="btn btn-warning">
+    <i class="fas fa-robot"></i> Ré-entraîner l’IA
+  </button>
+</div>
+    </div>
+  </div>
+</div>
+
+
+          
+
+</div>
+</div>
+</div>
+</div>
+
+<!-- Settings Page -->
+<div class="page-content" id="settings">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Paramètres du Système</h2>
+            <button class="btn btn-outline">
+                <i class="fas fa-cogs"></i> Modifier Paramètres
+            </button>
+        </div>
+        <p>Zone de configuration à implémenter.</p>
+    </div>
+</div>
+
+<!-- Logs Page -->
+<div class="page-content" id="logs">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Logs Système</h2>
+            <button class="btn btn-outline">
+                <i class="fas fa-download"></i> Exporter Logs
+            </button>
+        </div>
+        <p>Historique des actions système...</p>
+    </div>
+</div>
+
+
+</div> <!-- Fin .main-content -->
+</div> <!-- Fin .dashboard-container -->
+
+<!-- Modal pour Ajouter / Modifier Utilisateur -->
+<!-- Modal pour Ajouter / Modifier un Utilisateur -->
+<div class="modal hidden" id="userModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="userModalTitle">Ajouter un utilisateur</h2>
+      <button class="close-modal" onclick="closeModal('userModal')">&times;</button>
+    </div>
+    <form id="userForm">
+      <input type="hidden" id="userId" name="id">
+      
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" name="nom" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+
+      <div class="form-group">
+        <label for="mot_de_passe">Mot de passe</label>
+        <input type="password" id="mot_de_passe" name="mot_de_passe" placeholder="(Laisser vide pour conserver)">
+      </div>
+
+      <div class="form-group">
+        <label for="role">Rôle</label>
+        <select id="role" name="role">
+          <option value="Utilisateur">Utilisateur</option>
+          <option value="Administrateur">Administrateur</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="statut">Statut</label>
+        <select id="statut" name="statut">
+          <option value="Actif">Actif</option>
+          <option value="Inactif">Inactif</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-admin">Enregistrer</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('userModal')">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- JS Navigation Pages -->
+<script>
+    const lien = document.querySelectorAll("nav a")
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        document.querySelector(".sidebar").classList.add("active");
+    });
+    document.getElementById("closeSidebar").addEventListener("click", () => {
+        document.querySelector(".sidebar").classList.remove("active");
+    });
+    lien.forEach(a =>{
+        a.addEventListener("click", () => {
+        document.querySelector(".sidebar").classList.remove("active");
+    });
+    });
+
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const pages = document.querySelectorAll('.page-content');
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const target = link.getAttribute('data-page');
+
+            navLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById(target).classList.add('active');
+        });
+    });
+
+    function logout() {
+        if (confirm("Êtes-vous sûr de vouloir vous déconnecter ?")) {
+            window.location.href = "/logout";
+        }
+    }
+    function home() {
+        window.location.href = "/";
+    }
+</script>
+
+<!-- Script pour gérer les utilisateurs dynamiquement -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const tbody = document.getElementById("userTableBody");
+    if (tbody) {
+        fetch("/api/users")
+            .then(res => res.json())
+            .then(users => {
+                tbody.innerHTML = "";
+                users.forEach(user => {
+                    tbody.innerHTML += `
+                       <tr id="user-row-${user.id}">
+    <td>${user.nom}</td>
+    <td>${user.email}</td>
+    <td><span class="status-badge admin">${user.role}</span></td>
+    <td>${user.date_inscription}</td>
+    <td>
+      <span class="status-badge ${user.statut == 'Actif' ? 'active' : 'inactive'}">
+        ${user.statut}
+      </span>
+    </td>
+    <td>
+    <div class="action-buttons">
+      <button class="btn btn-primary" onclick="editUser(${user.id})">Modifier</button>
+      <button class="btn ${user.statut == 'Actif' ? 'btn-danger' : 'btn-success'}"
+              onclick="toggleStatus(${user.id})">
+        ${user.statut == 'Actif' ? 'Désactiver' : 'Activer'}
+      </button>
+      <button class="btn btn-danger" onclick="deleteUser(${user.id})">Supprimer</button>
+    </td>
+    </div>
+  </tr>`;
+                });
+            });
+    }
+});
+
+function loadUser(id) {
+    fetch(`/api/users/${id}`)
+        .then(res => res.json())
+        .then(user => {
+            document.getElementById("userId").value = user.id;
+            document.getElementById("nom").value = user.nom;
+            document.getElementById("email").value = user.email;
+            document.getElementById("role").value = user.role;
+            document.getElementById("statut").value = user.statut;
+            document.getElementById("mot_de_passe").value = ""; // vide par défaut
+            openModal("userModal");
+        });
+}
+
+function toggleStatus(id) {
+    fetch(`/api/users/status/${id}`, { method: "PUT" })
+        .then(res => res.json())
+        .then(() => location.reload());
+}
+
+function deleteUser(userId) {
+    if (!confirm("Confirmer la suppression ?")) return;
+    fetch(`/api/users/delete/${userId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            alert("Utilisateur supprimé !");
+            // Option 1 : recharger la page
+            // location.reload();
+
+            // Option 2 : retirer la ligne du tableau sans recharger
+            const row = document.querySelector(`#user-row-${userId}`);
+            if (row) row.remove();
+        } else {
+            alert("Erreur lors de la suppression");
+        }
+    })
+    .catch(error => {
+        alert("Erreur réseau");
+        console.error(error);
+    });
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add('active');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+// Pour remplir les champs si on clique sur "Modifier"
+function editUser(userId) {
+    fetch(`/api/users`)
+        .then(res => res.json())
+        .then(users => {
+            const user = users.find(u => u.id === userId);  // très important
+            if (!user) {
+                alert("Utilisateur introuvable !");
+                return;
+            }
+            document.getElementById("userId").value = userId;
+            document.getElementById("nom").value = user.nom;
+            document.getElementById("email").value = user.email;
+            document.getElementById("role").value = user.role || "Utilisateur";
+            document.getElementById("mot_de_passe").value = "";
+            document.getElementById("statut").value = user.statut || "Actif";
+
+            openModal("userModal");
+        })
+        .catch(error => {
+            console.error("Erreur lors du chargement de l'utilisateur :", error);
+        });
+}
+
+
+// Pour soumettre le formulaire (ajout ou modification)
+function submitUserForm(event) {
+    event.preventDefault();
+    const formData = {
+        id: document.getElementById("userId").value,
+        nom: document.getElementById("nom").value,
+        email: document.getElementById("email").value,
+        role: document.getElementById("role").value,
+        statut: document.getElementById("statut").value
+    };
+
+    const method = formData.id ? "PUT" : "POST";
+    const url = formData.id ? `/api/users/${formData.id}` : "/api/users";
+
+    fetch(url, {
+        method: method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData)
+    })
+    .then(res => res.json())
+    .then(() => {
+        closeModal('userModal');
+        location.reload(); // recharger pour voir les changements
+    });
+}
+
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // Chargement initial des utilisateurs
+    fetch('/api/users')
+        .then(res => res.json())
+        .then(data => {
+            console.log("Utilisateurs chargés", data);
+            // Tu peux ici mettre à jour dynamiquement le tableau si tu veux
+        });
+
+    // Soumission du formulaire d'ajout (ou modification)
+    document.getElementById("userForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const id = document.getElementById("userId").value;
+        const nom = document.getElementById("nom").value;
+        const email = document.getElementById("email").value;
+        const mot_de_passe = document.getElementById("mot_de_passe").value;
+        const role = document.getElementById("role").value;
+         const statut = document.getElementById("statut").value;
+
+        const payload = {
+            nom,
+            email,
+            role,
+            statut: document.getElementById("statut").value
+        };
+
+        if (mot_de_passe) payload.mot_de_passe_hashée = mot_de_passe;
+
+        const url = id
+            ? `/api/users/update/${id}`
+            : "/api/users/add";
+
+        const method = id ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            alert(id ? "Utilisateur modifié" : "Utilisateur ajouté");
+            location.reload();
+        } else {
+            alert("Erreur lors de l'enregistrement");
+        }
+    });
+});
+
+// Modifier un utilisateur (remplir le formulaire)
+
+
+function deleteUser(id) {
+    if (confirm("Supprimer cet utilisateur ?")) {
+        fetch(`/api/users/delete/${id}`, {
+            method: "DELETE"
+        })
+        .then(res => {
+            if (res.ok) {
+                alert("Utilisateur supprimé");
+                location.reload();
+            }
+        });
+    }
+}
+
+function activateUser(id) {
+    fetch(`/api/users/status/${id}`, {
+        method: "PUT"
+    })
+    .then(res => {
+        if (res.ok) {
+            alert("Statut mis à jour");
+            location.reload();
+        }
+    });
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add("active");
+}
+function closeModal(id) {
+    document.getElementById(id).classList.remove("active");
+}
+
+constnavLinks = document.querySelectorAll('.nav-link');
+const Pages = document.querySelectorAll('.page-content');
+
+function showPage(pageId) {
+    pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+    navLinks.forEach(link => link.classList.toggle('active', link.dataset.page === pageId));
+    localStorage.setItem('activePage', pageId);
+}
+
+navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        const target = link.dataset.page;
+        showPage(target);
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const activePage = localStorage.getItem('activePage') || 'dashboard';
+    showPage(activePage);
+});
+
+
+// Actualiser la liste des utilisateurs (recharge la table sans recharger la page)
+document.getElementById("btnActualiser").addEventListener("click", () => {
+    fetch("/api/users")
+        .then(res => res.json())
+        .then(users => {
+            const tbody = document.querySelector("#users table tbody");
+            tbody.innerHTML = "";
+            users.forEach(user => {
+                tbody.innerHTML += `
+                    <tr id="user-row-${user.id}">
+                        <td>${user.nom}</td>
+                        <td>${user.email}</td>
+                        <td><span class="status-badge admin">${user.role}</span></td>
+                        <td>${user.date_inscription}</td>
+                        <td><span class="status-badge ${user.statut == 'Actif' ? 'active' : 'inactive'}">${user.statut}</span></td>
+                        <td>
+                            <button class="btn btn-primary" onclick="editUser(${user.id})">Modifier</button>
+                            <button class="btn ${user.statut == 'Actif' ? 'btn-danger' : 'btn-success'}" onclick="toggleStatus(${user.id})">
+                                ${user.statut == 'Actif' ? 'Désactiver' : 'Activer'}
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteUser(${user.id})">Supprimer</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        })
+        .catch(() => alert("Erreur lors du chargement des utilisateurs"));
+});
+
+// Exporter la liste des utilisateurs en CSV
+document.getElementById("btnExporter").addEventListener("click", () => {
+    fetch("/api/users")
+        .then(res => res.json())
+        .then(users => {
+            let csv = "Nom,Email,Rôle,Date d'inscription,Statut\n";
+            users.forEach(user => {
+                csv += `"${user.nom}","${user.email}","${user.role}","${user.date_inscription}","${user.statut}"\n`;
+            });
+
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "utilisateurs.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        })
+        .catch(() => alert("Erreur lors de l'export"));
+});
+
+
+</script>
+
+ <script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Si la page dashboard est active au chargement
+    if (document.getElementById("dashboard").classList.contains("active")) {
+        chargerStatsDashboard();
+    }
+
+    // Aussi au clic sur le bouton Dashboard
+    const dashboardBtn = document.querySelector('[data-page="dashboard"]');
+    if (dashboardBtn) {
+        dashboardBtn.addEventListener("click", () => {
+            chargerStatsDashboard();
+        });
+    }
+});
+
+function chargerStatsDashboard() {
+    fetch('/api/admin-stats')
+        .then(response => response.json())
+        .then(stats => {
+            document.querySelector("#stat-users").textContent = stats.utilisateurs;
+            document.querySelector("#stat-docs").textContent = stats.documents;
+            document.querySelector("#stat-plagiats").textContent = stats.plagiats;
+            document.querySelector("#stat-uptime").textContent = stats.uptime;
+        })
+        .catch(err => console.error("Erreur chargement stats:", err));
+}
+</script>
+
+
+
+<script>
+let chartAnalyses;
+
+function chargerGraphiqueAnalyses() {
+    fetch('/api/analyses-par-jour')
+        .then(res => res.json())
+        .then(data => {
+            const ctx = document.getElementById('chart-analyses').getContext('2d');
+
+            if (chartAnalyses) chartAnalyses.destroy();
+
+            chartAnalyses = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Analyses par jour',
+                        data: data.values,
+                        fill: true,
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.3
+                    }]
+                }
+            });
+        });
+}
+
+// Appel lors du clic sur "Dashboard"
+document.querySelector('[data-page="dashboard"]').addEventListener("click", () => {
+    chargerStatsDashboard();
+    chargerGraphiqueAnalyses();
+});
+</script>
+
+<script>
+function chargerActiviteRecente() {
+    fetch('/api/activite-recente')
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById('activiteRecente');
+            tbody.innerHTML = "";
+            data.forEach(act => {
+                let statutBadge = "";
+                if (act.verdict === "Plagiat") {
+                    statutBadge = `<span class="status-badge danger"><i class="fas fa-exclamation-triangle"></i> Plagiat</span>`;
+                } else {
+                    statutBadge = `<span class="status-badge success"><i class="fas fa-check"></i> Terminé</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${act.utilisateur}</td>
+                        <td>${act.verdict === "Plagiat" ? "Plagiat détecté" : "Analyse lancée"}</td>
+                        <td>${act.document}</td>
+                        <td>${act.date}</td>
+                        <td>${statutBadge}</td>
+                    </tr>
+                `;
+            });
+        });
+}
+
+document.querySelector('[data-page="dashboard"]').addEventListener("click", () => {
+    chargerStatsDashboard();
+    chargerGraphiqueAnalyses();
+    chargerActiviteRecente();
+});
+</script>
+<script>
+   
+
+document.addEventListener("DOMContentLoaded", function () {
+    fetch("/api/dashboard")
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("stat-users").textContent = data.total_users;
+            document.getElementById("stat-docs").textContent = data.total_docs;
+            document.getElementById("stat-plagiats").textContent = data.total_plagiats;
+            document.getElementById("stat-uptime").textContent = data.uptime;
+
+            // Activité récente
+            const tbody = document.getElementById("activiteRecente");
+            tbody.innerHTML = "";
+            data.activite_recente.forEach(a => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${a.utilisateur}</td>
+                        <td>Analyse de document</td>
+                        <td>${a.document}</td>
+                        <td>${a.date}</td>
+                        <td>${a.verdict}</td>
+                    </tr>
+                `;
+            });
+
+            // Graphique des analyses
+            const ctx = document.getElementById("chart-analyses").getContext("2d");
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.analyses_par_jour.labels,
+                    datasets: [{
+                        label: "Analyses",
+                        data: data.analyses_par_jour.data,
+                        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 2
+                    }]
+                }
+            });
+        });
+});
+
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    chargerCorpus();
+
+    // Upload d'un nouveau fichier
+    document.getElementById("formAjoutCorpus").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      fetch("/api/corpus/ajouter", {
+        method: "POST",
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message);
+        chargerCorpus();
+        this.reset();
+      });
+    });
+  });
+
+  function chargerCorpus() {
+    fetch("/api/corpus")
+      .then(res => res.json())
+      .then(data => {
+         console.log("🧾 Corpus reçu :", data);
+    const tbody = document.querySelector("#corpusTable tbody");
+        tbody.innerHTML = "";
+        data.forEach(doc => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${doc.nom_fichier}</td>
+            <td>${doc.date_ajout}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="supprimerCorpus(${doc.id})">Supprimer</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+  }
+
+  function supprimerCorpus(id) {
+    if (confirm("Supprimer ce fichier du corpus ?")) {
+      fetch("/api/corpus/supprimer/" + id, { method: "DELETE" })
+        .then(res => res.json())
+        .then(data => {
+          alert(data.message);
+          chargerCorpus();
+        });
+    }
+  }
+</script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const statsMensuelles = {{ stats_mensuelles | tojson }};
+    const repartitionPlagiat = {{ repartition_plagiat | tojson }};
+
+    // Vérifie que les canvas existent
+    const ctx1 = document.getElementById("chartUtilisationMensuelle");
+    const ctx2 = document.getElementById("chartRepartitionPlagiat");
+
+    if (ctx1) {
+        new Chart(ctx1, {
+            type: "bar",
+            data: {
+                labels: statsMensuelles.map(item => item.mois),
+                datasets: [{
+                    label: "Nombre d'analyses",
+                    data: statsMensuelles.map(item => item.nombre),
+                    backgroundColor: "#4e73df"
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    if (ctx2) {
+        new Chart(ctx2, {
+            type: "pie",
+            data: {
+                labels: Object.keys(repartitionPlagiat),
+                datasets: [{
+                    data: Object.values(repartitionPlagiat),
+                    backgroundColor: ['#e74a3b', '#1cc88a']
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    }
+});
+</script>
+
+<script>
+document.getElementById("btnRetrain").addEventListener("click", function() {
+    if(confirm("Voulez-vous vraiment ré-entraîner l'IA ? Cela peut prendre quelques minutes.")) {
+        fetch("/admin/retrain_ai", { method: "POST" })
+        .then(async res => {
+            const contentType = res.headers.get("content-type");
+            if (contentType && contentType.includes("application/json")) {
+                const data = await res.json();
+                alert(data.message);
+            } else {
+                const text = await res.text();
+                alert("Réponse non JSON reçue :\n" + text);
+            }
+        })
+        .catch(err => alert("Erreur : " + err));
+    }
+});
+</script>
+
+
+</body>
+</html>

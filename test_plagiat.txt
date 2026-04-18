@@ -1,0 +1,8 @@
+# creer_test_plagiat.py
+with open("test_plagiat.txt", "w", encoding="utf-8") as f:
+    f.write(
+        "Ce passage est identique à celui trouvé sur Internet. "
+        "Le texte a été intégralement repris sans modifications. "
+        "Aucune reformulation n’a été faite dans cette portion du texte."
+    )
+print("✅ Fichier test_plagiat.txt créé.")

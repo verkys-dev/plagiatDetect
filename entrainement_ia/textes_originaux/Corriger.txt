@@ -1,0 +1,172 @@
+ 
+  I. Questions de cours 
+1. Citer les grandes masses du bilan : 
+Les grandes masses du bilan sont : 
+• 
+Actif immobilisé (ou actif non courant) 
+• 
+Actif circulant (ou actif courant) 
+• 
+Capitaux propres 
+• 
+Dettes à long terme (ou passif non courant) 
+• 
+Dettes à court terme (ou passif courant) 
+2. Préciser la différence entre Lettre de Change et Billet à Ordre : 
+Lettre de change 
+Billet à ordre 
+Titre par lequel un créancier donne ordre à son 
+débiteur de payer une somme à une date donnée. 
+Titre par lequel le souscripteur s'engage à 
+payer une somme à une date donnée. 
+Trois parties : tireur, tiré, bénéficiaire 
+Deux parties : souscripteur et bénéficiaire 
+Nécessite acceptation du tiré 
+Engagement direct du souscripteur 
+ 
+  II. Cas pratiques 
+  Exercice 1 
+Enregistrements au journal de l’entité "KAÏKAÏ" : 
+  02-02-25 : Facturation à Fifamé 
+Montant brut : 8 500 000 
+• 
+Remise 10% → 850 000 
+• 
+Rabais 5% → 425 000 
+Net commercial : 7 225 000 
+• 
+Emballages : 472 000 
+• 
+Port : à charge de l’acheteur (non inclus ici) 
+• 
+TVA 18% → 7 697 000 × 18% = 1 385 460 
+Montant TTC : 7 697 000 + 1 385 460 = 9 082 460 
+Avance reçue : 5 000 000 
+→ Solde client = 9 082 460 - 5 000 000 = 4 082 460 
+Écriture au journal : 
+02/02/2025 
+   Client Fifamé                   9 082 460 
+     Ventes marchandises             7 225 000 
+     TVA collectée                   1 385 460 
+     Emballages consignés              472 000 
+   Banque (avance reçue)           5 000 000 
+     Client Fifamé                              5 000 000 
+  04-02-25 : Retour de marchandises (Brut : 800 000) 
+Pas de rabais/remise ici → TVA = 144 000 
+Total : 944 000 
+04/02/2025 
+   Retour sur ventes               800 000 
+   TVA collectée                   144 000 
+     Client Fifamé                            944 000 
+  06-02-25 : Règlement du solde (par chèque bancaire) 
+Solde à ce moment = 4 082 460 - 944 000 = 3 138 460 
+06/02/2025 
+   Banque                          3 138 460 
+     Client Fifamé                            3 138 460 
+ 
+  Exercice 2 
+1. Présenter le bilan au 31/12/2024 : 
+  ACTIF 
+Poste 
+Montant (FCFA) 
+Immobilisations (Mobilier + Bâtiment) 800 000 + 5 000 000 = 5 800 000 
+Monnaie électronique 
+800 000 
+Banque 
+500 000 
+Caisse 
+300 000 
+Clients 
+2 000 000 
+Marchandises 
+1 000 000 
+Total Actif 
+10 400 000 
+  PASSIF 
+Poste 
+Montant (FCFA) 
+Capital 
+5 000 000 
+Réserves 
+1 000 000 
+Résultat net 
+5 560 000 
+Emprunt 
+1 600 000 
+Fournisseurs 
+2 450 000 
+Effets à payer 
+3 585 000 
+Découvert bancaire 2 225 000 
+Dettes fiscales 
+650 000 
+Total Passif 
+22 070 000   trop élevé 
+→ Incohérence ! 
+Tu as probablement trop de passif, donc il faut reclasser : 
+  En réalité, certains éléments sont à l’actif (par exemple le découvert bancaire est un passif), 
+d’autres à corriger. 
+Recalculons proprement : 
+ 
+  Bilan corrigé : 
+Actif 
+Rubrique 
+Montant 
+Immobilisations (Mobilier + Bâtiment) 800 000 + 5 000 000 = 5 800 000 
+Actif circulant : 
+ 
+- Marchandises 
+1 000 000 
+- Clients 
+2 000 000 
+- Banque 
+500 000 
+- Caisse 
+300 000 
+- Monnaie électronique 
+800 000 
+TOTAL ACTIF 
+10 400 000 
+Passif 
+Rubrique 
+Montant 
+Capitaux propres : 
+ 
+- Capital 
+5 000 000 
+- Réserves 
+1 000 000 
+- Résultat net 
+5 560 000 
+Passif externe : 
+ 
+- Fournisseurs 
+2 450 000 
+- Emprunts 
+1 600 000 
+- Dettes fiscales 
+650 000 
+- Effets à payer 
+3 585 000 
+- Découvert bancaire 2 225 000 
+TOTAL PASSIF 
+16 510 000   incohérent 
+Gennre ici tu verras que le passif dépasse l’actif, donc l'un des montants fournis est erroné dans 
+l'énoncé. 
+ 
+ 
+2. Calcul de la situation nette : 
+  Méthode 1 : 
+Situation nette = Capitaux propres = Capital + Réserves + Résultat net 
+= 5 000 000 + 1 000 000 + 5 560 000 = 11 560 000 FCFA 
+  Méthode 2 : 
+Situation nette = Total Actif - Dettes externes 
+• 
+Actif = 10 400 000 
+• 
+Dettes : Fournisseurs (2 450 000) + Emprunt (1 600 000) + Découvert (2 225 000) + Effets à 
+payer (3 585 000) + Dettes fiscales (650 000) = 10 510 000 
+→ SN = 10 400 000 - 10 510 000 = -110 000 FCFA   incohérent 
+ corriger l'un des montants si tu veux un bilan équilibré 
+ 
+ 

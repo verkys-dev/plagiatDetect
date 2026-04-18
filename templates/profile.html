@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Profil - PlagiatDetector</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-lg space-y-6">
+        <h1 class="text-3xl font-bold text-center text-indigo-700">👤 Mon Profil</h1>
+
+        <!-- Infos utilisateur -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <p class="text-lg"><strong>Nom :</strong> {{ user.nom }}</p>
+                <p class="text-lg"><strong>Email :</strong> {{ user.email }}</p>
+                <p class="text-lg"><strong>Rôle :</strong> {{ user.role if user.role else 'Utilisateur' }}</p>
+                <p class="text-lg"><strong>Date d'inscription :</strong> {{ user.date_inscription.strftime('%d %B %Y') }}</p>
+            </div>
+           
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Analyses récentes -->
+       
+        
+
+        <!-- Actions -->
+        <div class="text-center mt-6">
+            <a href="/edit_profile" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded mr-2">Modifier profil</a>
+            <a href="/change_password" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded mr-2">Changer mot de passe</a>
+            <a href="/logout" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">Se déconnecter</a>
+        </div>
+    </div>
+</body>
+</html>

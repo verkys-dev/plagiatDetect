@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Utilisateur - PlagiatDetect</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --sidebar-bg: #1f2937;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-primary);
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--warning-color);
+        }
+
+        .user-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+
+        .user-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 1rem;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+
+        .stat-icon.danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 3px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            background: var(--light-color);
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-bottom: 2rem;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--light-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Table */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            background: var(--light-color);
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .table tr:hover {
+            background: rgba(37, 99, 235, 0.02);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-badge.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-badge.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .status-badge.processing {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        /* Analysis Result */
+        .analysis-result {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .plagiarism-score {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            position: relative;
+        }
+
+        .score-circle.low {
+            background: conic-gradient(var(--success-color) 0deg, var(--success-color) 108deg, var(--border-color) 108deg);
+        }
+
+        .score-circle.medium {
+            background: conic-gradient(var(--warning-color) 0deg, var(--warning-color) 180deg, var(--border-color) 180deg);
+        }
+
+        .score-circle.high {
+            background: conic-gradient(var(--danger-color) 0deg, var(--danger-color) 252deg, var(--border-color) 252deg);
+        }
+
+        .score-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-info p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .sources-found {
+            background: var(--light-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .source-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .source-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-search"></i>
+                    PlagiatDetect
+                </div>
+                <div class="user-info">
+    <h3>{{ utilisateur.nom }}</h3>
+    <p>{{ utilisateur.email }}</p>
+</div>
+
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="#" class="nav-link active" data-page="dashboard">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a></li>
+                   
+                    <li><a href="#" class="nav-link" data-page="results">
+                        <i class="fas fa-file-alt"></i> Résultats
+                    </a></li>
+                    <li><a href="#" class="nav-link" data-page="history">
+                        <i class="fas fa-history"></i> Historique
+                    </a></li>
+                    
+                    <li><a href="#" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <h1 class="page-title">Dashboard</h1>
+                <div class="user-actions">
+                   <a href="{{ url_for('index') }}#nouvelle-analyse" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Nouvelle analyse
+</a>
+
+                    
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div class="page-content active" id="dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>{{ total_documents }}</h3>
+                            <p>Documents analysés</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>{{ nb_terminees }}</h3>
+                            <p>Analyses terminées</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>{{ nb_plagiats }}</h3>
+                            <p>Plagiats détectés</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon danger">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                       <div class="stat-info">
+                            <h3>{{ nb_en_cours }}</h3>
+                            <p>En cours d'analyse</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Analyses Récentes</h2>
+                        <a href="{{ url_for('historique_analyses') }}" class="btn btn-outline">Voir tout</a>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+             <tbody>
+      {% for analyse in analyses_recentes %}
+      <tr>
+        <td>{{ analyse.nom_document }}</td>
+        <td>{{ analyse.date_analyse.strftime('%d/%m/%Y') }}</td>
+        <td>
+          {% if analyse.score_similarite is none %}
+            <span class="status-badge processing"><i class="fas fa-spinner fa-spin"></i> En cours</span>
+          {% elif analyse.score_similarite < 0.6 %}
+            <span class="status-badge success"><i class="fas fa-check"></i> Original</span>
+          {% else %}
+            <span class="status-badge danger"><i class="fas fa-exclamation-circle"></i> Plagiat détecté</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if analyse.score_similarite is not none %}
+            {{ (analyse.score_similarite * 100) | round(2) }}%
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>
+          {% if analyse.score_similarite is not none %}
+            <a href="{{ url_for('analyse_detail', analyse_id=analyse.id) }}" class="btn btn-sm btn-info">Voir</a>
+          {% else %}
+            <a href="{{ url_for('annuler_analyse', analyse_id=analyse.id) }}" class="btn btn-outline">Annuler</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Upload Page -->
+            
+            <!-- Results Page -->
+            <div class="page-content" id="results">
+                {% if dernier_resultat %}
+                <div class="analysis-result">
+                    <div class="card-header">
+                        <h2 class="card-title">Résultat d'Analyse - {{ dernier_resultat.nom_fichier or "Document analysé" }}</h2>
+                        <a href="{{ url_for('telecharger_rapport_par_id', analyse_id=dernier_resultat.id) }}" class="btn btn-primary">Télécharger rapport</a>
+                    </div>
+
+        <div class="plagiarism-score">
+            <div class="score-circle {% if dernier_resultat.score < 0.3 %}low{% elif dernier_resultat.score < 0.6 %}medium{% else %}high{% endif %}">
+                {{ (dernier_resultat.score * 100) | round(0) }}%
+            </div>
+            <div class="score-info">
+                <h3>{{ dernier_resultat.verdict }}</h3>
+                <p>Votre document présente un taux de similitude de {{ (dernier_resultat.score * 100) | round(1) }}%.
+                {% if dernier_resultat.score < 0.3 %}C’est acceptable.{% else %}Une inspection plus poussée est conseillée.{% endif %}</p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p style="text-align:center;">Aucun résultat d’analyse disponible pour le moment.</p>
+    {% endif %}
+</div>
+
+
+            <!-- History Page -->
+            <div class="page-content" id="history">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Historique des Analyses</h2>
+                        <div>
+                            <select class="btn btn-outline" style="margin-right: 1rem;">
+                                <option>Tous les statuts</option>
+                                <option>Terminé</option>
+                                <option>En cours</option>
+                                <option>Échoué</option>
+                            </select>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Filtrer
+                            </button>
+                        </div>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Score</th>
+                                <th>Durée</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    {% for analyse in analyses %}
+    <tr>
+        <td>{{ analyse.nom_document }}</td>
+        <td>{{ analyse.date_analyse.strftime("%d/%m/%Y %H:%M") }}</td>
+
+        <td>
+            {% if analyse.verdict in ['Plagiat détecté'] %}
+                <span class="status-badge warning"><i class="fas fa-exclamation-triangle"></i> Plagiat détecté</span>
+            {% elif analyse.verdict in ['Original'] %}
+                <span class="status-badge success"><i class="fas fa-check"></i> Terminé</span>
+            {% else %}
+                <span class="status-badge info"><i class="fas fa-spinner"></i> En cours</span>
+            {% endif %}
+        </td>
+
+        <td>
+            {% if analyse.score_similarite is not none %}
+                {{ "%.0f" % (analyse.score_similarite * 100) }}%
+            {% else %}
+                —
+            {% endif %}
+        </td>
+
+        <td>
+            —
+        </td>
+
+        <td>
+            <a href="{{ url_for('voir_analyse', analyse_id=analyse.id) }}" class="btn btn-primary">Voir</a>
+            {% if analyse.rapport_pdf %}
+                <a href="{{ url_for('telecharger_rapport_par_id', analyse_id=analyse.id) }}" class="btn btn-outline">Télécharger</a>
+            {% else %}
+                <button class="btn btn-outline disabled">Télécharger</button>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page-content" id="settings">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Paramètres du Compte</h2>
+                    </div>
+                    <form>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="name" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Nom complet</label>
+                            <input type="text" id="name" value="John Doe" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="email" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email</label>
+                            <input type="email" id="email" value="john.doe@example.com" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="password" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Nouveau mot de passe</label>
+                            <input type="password" id="password" placeholder="Laisser vide pour ne pas changer" style="width: 100%; padding: 0.75rem; border: 2px solid var(--border-color); border-radius: 8px;">
+                        </div>
+                        <div style="margin-top: 2rem;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Sauvegarder
+                            </button>
+                            <button type="button" class="btn btn-outline" style="margin-left: 1rem;">
+                                <i class="fas fa-times"></i> Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script>
+  // Sélectionne tous les liens du menu
+  const navLinks = document.querySelectorAll('.nav-link');
+  // Sélectionne toutes les pages
+  const pages = document.querySelectorAll('.page-content');
+  // Sélectionne le titre principal
+  const pageTitle = document.querySelector('.page-title');
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();  // Empêche le comportement par défaut
+
+      // Enlève la classe active de tous les liens
+      navLinks.forEach(l => l.classList.remove('active'));
+      // Ajoute active au lien cliqué
+      link.classList.add('active');
+
+      // Cache toutes les pages
+      pages.forEach(page => page.classList.remove('active'));
+
+      // Récupère l'id de la page à afficher
+      const pageId = link.getAttribute('data-page');
+      // Affiche la page correspondante
+      const pageToShow = document.getElementById(pageId);
+      if (pageToShow) pageToShow.classList.add('active');
+
+      // Change le titre
+      pageTitle.textContent = link.textContent.trim();
+    });
+  });
+</script>
+
+</body>
+</html>

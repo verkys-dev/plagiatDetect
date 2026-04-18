@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+*.db
+uploads/
+static/rapports/
+model.pkl
+vectorizer.pkl
+*.log
+env/
+instance/
+model/
+data/
+rapports/
+corpus/

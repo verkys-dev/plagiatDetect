@@ -1,0 +1,33 @@
+body {
+    background: linear-gradient(135deg, #f0f4ff, #e0e7ff);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    color: #1f2937; /* gris foncé pour le texte */
+}
+
+.clean-result {
+    background: #4CAF50; /* vert */
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.warning-result {
+    background: #FFC107; /* jaune/orange */
+    color: black;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.plagiat-result {
+    background: #F44336; /* rouge */
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: center;
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter au corpus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4">
+    <h3 class="mb-4">📥 Ajouter un document de référence</h3>
+
+    <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+            {{ form.fichier.label(class="form-label") }}
+            {{ form.fichier(class="form-control") }}
+        </div>
+        {{ form.submit(class="btn btn-success") }}
+    </form>
+
+    <hr>
+    <h5>📂 Documents actuels dans le corpus :</h5>
+    <ul>
+        {% for f in fichiers %}
+        <li>{{ f }}</li>
+        {% else %}
+        <li>Aucun fichier encore dans le corpus.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('admin_panel') }}" class="btn btn-secondary mt-3">⬅ Retour Admin</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded shadow-md w-full max-w-md">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="mt-9 mb-6" id="flash-messages">
+            {% for category, message in messages %}
+                <div class="p-4 mb-4 mt-4 rounded text-white transition-opacity duration-500
+                            {% if category == 'danger' %}bg-red-500{% endif %}">
+                {{ message }}
+                </div>
+            {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+        <h2 class="text-2xl font-bold mb-6 text-center">Connexion</h2>
+
+        <form method="POST" class="space-y-4">
+            {{ form.hidden_tag() }}
+
+            <div>
+                {{ form.email.label(class="block font-semibold mb-1") }}
+                {{ form.email(class="w-full border border-gray-300 p-2 rounded") }}
+            </div>
+
+            <div>
+                {{ form.mot_de_passe.label(class="block font-semibold mb-1") }}
+                {{ form.mot_de_passe(class="w-full border border-gray-300 p-2 rounded") }}
+            </div>
+
+            <div>
+                {{ form.submit(class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700") }}
+            </div>
+        </form>
+
+        <p class="text-sm text-center mt-4">
+            Pas encore inscrit ? <a href="{{ url_for('register') }}" class="text-blue-600 hover:underline">Créer un compte</a>
+        </p>
+    </div>
+</body>
+</html>
